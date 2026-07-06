@@ -51,8 +51,13 @@ def main():
     remaining = list(FLOWER_NAMES)
     saved = []
 
+    # ラズパイ32bit版など Playwright 同梱の Chromium が使えない環境では
+    # 環境変数 CHROMIUM_PATH にシステムの Chromium のパスを指定する
+    # (例: CHROMIUM_PATH=/usr/bin/chromium-browser)
+    chromium_path = os.environ.get("CHROMIUM_PATH") or None
+
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(executable_path=chromium_path)
         page = browser.new_page(viewport={"width": 1280, "height": 2000})
         # 広告など外部ドメインへの通信を遮断する
         # (読み込みが終わらずスクリーンショットが固まるのを防ぐ)

@@ -1,0 +1,19 @@
+# ハートピア交配ボットの systemd ユニット
+# 配置: sudo cp heartopia-bot.service /etc/systemd/system/
+# ユーザー名や配置場所が違う場合は User= と各パスを書き換えること
+
+[Unit]
+Description=Heartopia flower breeding Discord bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/heartopia-flower-bot
+ExecStart=/home/pi/heartopia-flower-bot/.venv/bin/python bot.py
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
