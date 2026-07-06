@@ -1,6 +1,6 @@
 """ハートピア交配ボット
 
-「花」で始まるメッセージ、またはメンションで呼び出すと
+「花」「はな」で始まるメッセージ、またはメンションで呼び出すと
 花の交配表画像を返信する Discord ボット。
 仕様は 要件定義書.md を参照。
 """
@@ -43,6 +43,9 @@ FLOWERS = [
 FLOWER_NAMES = [name for name, _ in FLOWERS]
 
 MENTION_RE = re.compile(r"<@!?\d+>")
+
+# 呼び出しキーワード(長いものから先に照合する)
+TRIGGER_WORDS = ("はな", "花")
 
 VIEW_TIMEOUT = 600  # セレクトメニューの有効時間(秒)
 
@@ -113,8 +116,9 @@ def extract_query(message: discord.Message) -> str | None:
     content = message.content.strip()
     if client.user and client.user in message.mentions:
         return MENTION_RE.sub("", content).strip()
-    if content.startswith("花"):
-        return content[len("花"):].strip()
+    for word in TRIGGER_WORDS:
+        if content.startswith(word):
+            return content[len(word):].strip()
     return None
 
 
