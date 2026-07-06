@@ -14,10 +14,10 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-# ボットを動かすユーザー(ラズパイOS標準なら pi)
-User=pi
-WorkingDirectory=/home/pi/heartopia-flower-bot
-ExecStart=/home/pi/heartopia-flower-bot/.venv/bin/python bot.py
+# ボットを動かすユーザー(ラズパイのユーザー名に合わせること)
+User=mia
+WorkingDirectory=/home/mia/heartopia-flower-bot
+ExecStart=/home/mia/heartopia-flower-bot/.venv/bin/python bot.py
 # 異常終了・ネットワーク断などで落ちたら10秒後に自動再起動
 Restart=on-failure
 RestartSec=10
