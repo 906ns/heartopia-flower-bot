@@ -4,12 +4,18 @@
 images/<花名>.png に保存する。サイト更新時に再実行するだけでよい。
 
 実行前に一度だけ: playwright install chromium
+
+Playwright の Chromium が使えない環境(32bit版ラズパイOSなど)では、
+apt などで入れたシステムの Chromium を環境変数で指定できる:
+    CHROMIUM_PATH=/usr/bin/chromium-browser python fetch_images.py
 """
 
 import os
 import time
 
 from playwright.sync_api import sync_playwright
+
+CHROMIUM_PATH = os.getenv("CHROMIUM_PATH") or None
 
 URL = "https://gamerch.com/heartopia/967294"
 
@@ -52,7 +58,7 @@ def main():
     saved = []
 
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(executable_path=CHROMIUM_PATH)
         page = browser.new_page(viewport={"width": 1280, "height": 2000})
         # 広告など外部ドメインへの通信を遮断する
         # (読み込みが終わらずスクリーンショットが固まるのを防ぐ)

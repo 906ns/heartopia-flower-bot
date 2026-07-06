@@ -1,0 +1,28 @@
+# ハートピア交配ボットの systemd サービス定義
+#
+# 設置手順(パスとユーザー名は環境に合わせて書き換えること):
+#   sudo cp heartopia-flower-bot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now heartopia-flower-bot
+#
+# 詳細は ラズパイ移行手順.md を参照。
+
+[Unit]
+Description=Heartopia Flower Discord Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# ボットを動かすユーザー(ラズパイOS標準なら pi)
+User=pi
+WorkingDirectory=/home/pi/heartopia-flower-bot
+ExecStart=/home/pi/heartopia-flower-bot/.venv/bin/python bot.py
+# 異常終了・ネットワーク断などで落ちたら10秒後に自動再起動
+Restart=on-failure
+RestartSec=10
+# print() のログを journald に即時反映させる
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
