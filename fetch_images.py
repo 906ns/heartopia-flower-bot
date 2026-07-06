@@ -67,7 +67,6 @@ def main():
         # 本文の交配表が現れるのを待つ
         page.goto(URL, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_selector("div.mu__table", timeout=30000)
-        time.sleep(2)  # 画像の遅延読み込み待ち
 
         for heading in page.query_selector_all("h2, h3"):
             if not remaining:
@@ -84,10 +83,28 @@ def main():
                 print(f"スキップ: 「{text}」の直後に交配表が見つかりません")
                 continue
 
+            # 表を画面内に入れてサイト側の遅延読み込みを発火させる
+            # (src がダミーSVG(data:)から実URLに置き換わり、読み込み完了するまで待つ)
             table.scroll_into_view_if_needed()
+            loaded_check = (
+                "el => Array.from(el.querySelectorAll('img'))"
+                ".every(img => img.complete && img.naturalWidth > 0"
+                " && !img.src.startsWith('data:'))"
+            )
+            try:
+                page.wait_for_function(loaded_check, arg=table, timeout=20000)
+            except Exception:
+                print(f"警告: 「{name}」の表内画像が読み込み切れていない可能性があります")
+            time.sleep(0.5)  # フェードイン表示の完了待ち
+            img_total = table.evaluate("el => el.querySelectorAll('img').length")
+            img_loaded = table.evaluate(
+                "el => Array.from(el.querySelectorAll('img'))"
+                ".filter(img => img.complete && img.naturalWidth > 0"
+                " && !img.src.startsWith('data:')).length"
+            )
             path = os.path.join(IMAGES_DIR, f"{name}.png")
             table.screenshot(path=path)
-            print(f"保存しました: {path}")
+            print(f"保存しました: {path} (画像 {img_loaded}/{img_total} 件読み込み済み)")
             saved.append(name)
             remaining.remove(name)
             time.sleep(WAIT_BETWEEN_SHOTS)
